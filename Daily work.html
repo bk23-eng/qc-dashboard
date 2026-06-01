@@ -1,0 +1,2187 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>QC Test Tracker</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+<style>
+  :root{
+    --ok:#dff0d8;
+    --due:#fff3cd;
+    --over:#f8d7da;
+    --border:#d0d7de;
+    --accent:#165f7f;
+  }
+body {
+  font-family: 'Inter', sans-serif;
+  margin: 16px;
+  color: #1f2937;
+  background: linear-gradient(135deg, #eef2f7, #f8fafc);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+  h1 { margin:0 0 12px; color:var(--accent); }
+  .container {
+  width:95%;
+  max-width:1600px;
+  margin:0 auto;
+}
+
+.table-wrapper{
+  overflow-x:auto;
+}
+
+  .panel {
+  background: #ffffff;
+  border: 1px solid #e5e7eb;
+  padding: 16px;
+  border-radius: 8px;
+  margin-bottom: 16px;
+  box-shadow: 0 2px 6px rgba(0,0,0,0.04);
+}
+
+/* SECTION COLORS */
+.panel.today-activity{
+  background: #fff7ed;   /* full light orange */
+  border: 1px solid #fed7aa;
+}
+
+/* ALL TESTS */
+.panel.all-tests{
+  background: #eff6ff;   /* full light blue */
+  border: 1px solid #bfdbfe;
+}
+
+/* HOLD */
+.panel.hold-tests{
+  background: #f1f5f9;      /* full light grey */
+  border: 1px solid #d1d5db;
+}
+
+.panel.history-tests{
+  background: #fdf2f8;   /* light pink tint */
+  border: 1px solid #fbcfe8;
+}
+  .row { display:flex; gap:8px; flex-wrap:wrap; align-items:center; }
+  label { font-size:13px; margin-right:6px; }
+  input[type="text"], input[type="date"], select, input[type="number"] {
+    padding:6px; border:1px solid #bbb; border-radius:4px; min-width:140px;
+  }
+
+.row > div {
+  flex:1;
+  min-width:180px;
+}
+#testName,
+#subOption{
+  width:100%;
+  min-width:180px;
+}
+  button {
+  padding: 8px 14px;
+  border-radius: 6px;
+  border: none;
+  background: var(--accent);
+  color: white;
+  cursor: pointer;
+  font-weight: 500;
+  transition: all 0.2s ease;
+}
+
+#suggestionsBox div {
+  border-bottom: 1px solid #f1f5f9;
+}
+
+#suggestionsBox div:last-child {
+  border-bottom: none;
+}
+
+#suggestionsBox div:hover {
+  background: #f1f5f9;
+}
+
+#suggestionsBox div.active {
+  background: #e2e8f0;
+}
+
+button:hover {
+  opacity: 0.9;
+  transform: translateY(-1px);
+}
+
+button:disabled {
+  background: #9ca3af;
+  cursor: not-allowed;
+  opacity: 0.7;
+  transform: none;
+}
+
+  button.secondary { background:#6c757d; }
+
+  table { width:100%; border-collapse:collapse; margin-top:10px; font-size:14px; }
+  th, td { border:1px solid #e0e3e7; padding:8px; text-align:left; }
+ th {
+  background: #f3f4f6;
+  font-weight: 600;
+}
+  tr.ok { background:var(--ok); }
+  tr.dueSoon { background:var(--due); }
+  tr.overdue { background:var(--over); color:#6a0b0b; }
+  .actions button { margin-right:6px; }
+
+  /* reminder banner */
+  #reminderBanner { padding:10px; border-radius:6px; margin-bottom:12px; display:none; }
+  #reminderBanner.overdue { background:#f8d7da; border:1px solid #f5c2c7; color:#6a0b0b; }
+  #reminderBanner.duesoon { background:#fff3cd; border:1px solid #f2d7a0; color:#6b4f00; }
+  #reminderBanner.reminder { background:#fff4c2; border:1px solid #f1c40f; color:#6b4f00; }
+
+  /* modal */
+  .modal-backdrop { position:fixed; left:0;top:0;right:0;bottom:0; background:rgba(0,0,0,0.4); display:none; align-items:center; justify-content:center; z-index:999; }
+  .modal { background:white; padding:16px; border-radius:8px; width:320px; box-shadow:0 10px 30px rgba(0,0,0,0.2); }
+  .modal h3{ margin-top:0; }
+  .small { font-size:13px; color:#444; }
+
+  @media(max-width:700px){
+    .row { flex-direction:column; align-items:stretch; }
+    input[type="text"], input[type="date"], select { width:100%; }
+  }
+
+.topbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  background: #165f7f;
+  color: white;
+  padding: 10px 16px;
+  border-radius: 6px;
+  margin-bottom: 16px;
+  box-shadow: 0 4px 10px rgba(0,0,0,0.08);
+}
+
+.topbar-left{
+  font-size:22px;
+  font-weight:700;
+  letter-spacing:.5px;
+  display:flex;
+  align-items:center;
+  gap:10px;
+}
+
+.logout-btn {
+  background: #dc3545;
+  padding: 6px 14px;
+  border-radius: 4px;
+  font-size: 14px;
+}
+
+.logout-btn:hover {
+  background: #bb2d3b;
+}
+
+.excel-btn {
+  background: #28a745;
+  padding: 6px 14px;
+  border-radius: 4px;
+  font-size: 14px;
+}
+
+.excel-btn:hover {
+  background: #28a745;
+}
+
+.monthly-btn {
+  background: #7c3aed;
+  padding: 6px 14px;
+  border-radius: 4px;
+  font-size: 14px;
+  color: white;
+}
+
+.monthly-btn:hover {
+  background: #6d28d9;
+}
+
+.daily-btn {
+  background: #ea580c;
+  padding: 6px 14px;
+  border-radius: 4px;
+  font-size: 14px;
+  color: white;
+}
+
+.daily-btn:hover {
+  background: #c2410c;
+}
+
+@media(max-width:768px){
+
+.topbar{
+    flex-direction:column;
+    gap:10px;
+}
+
+.topbar-right{
+    display:flex;
+    flex-wrap:wrap;
+    justify-content:center;
+    gap:8px;
+}
+
+}
+
+@media(min-width:1600px){
+
+body{
+   font-size:16px;
+}
+
+.panel{
+   padding:24px;
+}
+
+table{
+   font-size:15px;
+}
+
+button{
+   padding:10px 18px;
+}
+
+}
+
+@media(max-width:768px){
+
+table{
+   font-size:12px;
+}
+
+th,
+td{
+   padding:6px;
+}
+
+}
+
+@media(max-width:768px){
+
+button{
+   width:100%;
+}
+
+.topbar-right button{
+   width:auto;
+}
+
+}
+
+/* DASHBOARD GRID */
+.dashboard-cards{
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(200px,1fr));
+  gap:14px;
+  margin-bottom:18px;
+}
+
+/* CONTROL ROOM CARDS */
+.card{
+  position:relative;
+  padding:18px;
+  border-radius:12px;
+  overflow:hidden;
+  color:#fff;
+  box-shadow:0 0 10px rgba(0,0,0,0.6);
+  transition:0.2s ease;
+}
+
+.card:hover{
+  transform:scale(1.02);
+}
+
+/* glowing indicator dot */
+.card::before{
+  content:"";
+  position:absolute;
+  top:10px;
+  right:10px;
+  width:10px;
+  height:10px;
+  border-radius:50%;
+  background:white;
+  opacity:0.6;
+}
+
+/* CARD TYPES */
+.card.total{
+  background:linear-gradient(135deg,#1e3a8a,#2563eb);
+}
+.card.today{
+  background:linear-gradient(135deg,#b45309,#f59e0b);
+}
+.card.overdue{
+  background:linear-gradient(135deg,#7f1d1d,#ef4444);
+  animation:pulse 1.5s infinite;
+}
+.card.hold{
+  background:linear-gradient(135deg,#374151,#6b7280);
+}
+.card.completed{
+  background:linear-gradient(135deg,#065f46,#22c55e);
+}
+
+/* ALERT PULSE */
+@keyframes pulse{
+  0%{ box-shadow:0 0 0 rgba(239,68,68,0.3); }
+  50%{ box-shadow:0 0 20px rgba(239,68,68,0.6); }
+  100%{ box-shadow:0 0 0 rgba(239,68,68,0.3); }
+}
+
+/* BIG NUMBERS */
+.card h3{
+  font-size:32px;
+  margin:0;
+  font-weight:700;
+}
+
+.card p{
+  margin-top:6px;
+  font-size:13px;
+  opacity:0.9;
+}
+.welcome-banner{
+   display:flex;
+   justify-content:space-between;
+   align-items:center;
+   padding:14px 18px;
+   margin-bottom:16px;
+   border-radius:14px;
+   background:linear-gradient(135deg,#0b3c5d,#165f7f);
+   color:white;
+   box-shadow:0 10px 25px rgba(0,0,0,0.15);
+}
+
+
+.welcome-banner h2{
+   margin:0;
+   font-size:20px;
+}
+
+.welcome-banner p{
+   margin:4px 0 0;
+   font-size:13px;
+   opacity:0.85;
+}
+
+.welcome-time{
+   text-align:right;
+   font-size:13px;
+   opacity:0.9;
+}
+
+#allTestSearch{
+ padding:12px;
+ border-radius:10px;
+ border:1px solid #cbd5e1;
+ font-size:14px;
+ box-shadow:0 2px 6px rgba(0,0,0,.05);
+}
+
+</style>
+</head>
+<body>
+<div class="container">
+  <div class="topbar">
+    <div class="topbar-left">
+      <i class="fa-solid fa-clipboard-check"></i>
+      Test Tracker
+    </div>
+    <div class="topbar-right">
+      <button class="excel-btn" onclick="exportToExcel()">Export</button>
+       <button class="monthly-btn" onclick="generateMonthlyPDF()">Monthly PDF</button>
+       <button class="daily-btn" onclick="generateDailyPDF()">Daily PDF</button>
+      <button class="logout-btn" onclick="openLogoutModal()">Logout</button>
+    </div>
+  </div>
+<div class="welcome-banner">
+  <div>
+    <h2 id="welcomeText">Welcome</h2>
+    <p id="subWelcomeText">QC Test Tracker Dashboard</p>
+  </div>
+
+  <div class="welcome-time">
+    <div id="liveClock"></div>
+    <div id="liveDate"></div>
+  </div>
+</div>
+
+  <!-- Reminder banner -->
+  <div id="reminderBanner" class="panel"></div>
+
+  <!-- Settings -->
+  <div class="panel">
+    <div class="row">
+      <div>
+        <label>Due-soon threshold (days)</label>
+        <input id="dueSoonDays" type="number" min="0" value="3" style="width:70px;">
+      </div>
+      <div>
+        <label>Enable desktop notifications</label>
+        <button id="enableNotifyBtn" class="secondary">Enable</button>
+      </div>
+ 
+    </div>
+    <div class="small" style="margin-top:8px">Note: Notifications require permission and only work when browser allows them.</div>
+  </div>
+
+  <!-- Add test -->
+  <div class="panel" id="adminPanel">
+    <h3>Add / Edit Test</h3>
+    <div class="row" style="align-items:center;">
+<div>
+  <label>Test name</label><br>
+
+  <div style="position:relative;">
+    <input type="text" id="testName" placeholder="Type test name..." autocomplete="off">
+
+    <div id="suggestionsBox" style="
+      position:absolute;
+      background:white;
+      border:1px solid #d1d5db;
+      width:100%;
+      max-height:140px;
+      overflow-y:auto;
+      display:none;
+      z-index:1000;
+      border-radius:6px;
+      box-shadow:0 4px 10px rgba(0,0,0,0.08);
+      font-size:13px;
+    "></div>
+  </div>
+</div>
+
+<!-- Sub Option (RIGHT SIDE) -->
+<div id="subOptionWrap" style="display:none">
+  <label>Select Unit</label><br>
+  <select id="subOption"></select>
+</div>
+
+      <div>
+        <label>Frequency</label><br>
+        <select id="frequency">
+          <option value="1">Daily</option>
+          <option value="7">Weekly</option>
+          <option value="30">Monthly (30d)</option>
+          <option value="90">Quarterly (90d)</option>
+          <option value="365">Yearly (365d)</option>
+          <option value="custom">Custom days</option>
+        </select>
+      </div>
+
+      <div id="customDaysWrap" style="display:none">
+        <label>Days</label><br>
+        <input id="customDays" type="number" min="1" placeholder="e.g., 14" style="width:90px">
+      </div>
+
+      <div>
+        <label>Last Done (optional)</label><br>
+        <input id="lastDone" type="date">
+      </div>
+
+      <div>
+        <label>Or set Next Due (optional)</label><br>
+        <input id="nextDueManual" type="date">
+      </div>
+
+      <!-- NEW: Reminder before days -->
+      <div>
+        <label>Reminder Before (days)</label><br>
+        <div>
+        <label>
+        <input type="checkbox" id="exactDays">
+        Use Exact Day Calculation
+        </label>
+        </div>
+        <input id="reminderDays" type="number" min="0" value="0" style="width:90px">
+      </div>
+
+      <div style="align-self:end">
+        <button id="addBtn">Add Test</button>
+      </div>
+    </div>
+    <div class="small" style="margin-top:8px">If Last Done is provided next due = Last Done + Frequency. If Next Due is provided it will be used directly. If both empty, next due = today.</div>
+  </div>
+
+<div class="dashboard-cards">
+
+  <div class="card total">
+    <h3 id="totalTests">0</h3>
+    <p>Total Tests</p>
+  </div>
+
+  <div class="card today">
+    <h3 id="dueTodayCount">0</h3>
+    <p>Due Today</p>
+  </div>
+
+  <div class="card overdue">
+    <h3 id="overdueCount">0</h3>
+    <p>Overdue</p>
+  </div>
+
+  <div class="card hold">
+    <h3 id="holdCount">0</h3>
+    <p>On Hold</p>
+  </div>
+
+  <div class="card completed">
+    <h3 id="completedTodayCount">0</h3>
+    <p>Completed Today</p>
+  </div>
+
+</div>
+
+
+  <!-- Today's work -->
+  <div class="panel today-activity">
+    <h3>Today's Activity</h3>
+    <div class="table-wrapper">
+    <table id="todayTable">
+      <thead><tr><th>Test</th><th>Next Due</th><th>Actions</th></tr></thead>
+      <tbody></tbody>
+    </table>
+    </div>
+  </div>
+
+  <div class="panel hold-tests">
+    <h3>Pending Tests (On Hold)</h3>
+    <div class="table-wrapper">
+    <table id="holdTable">
+      <thead>
+        <tr>
+          <th>Test</th>
+          <th>Next Due</th>
+          <th>Reason</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody></tbody>
+    </table>
+    </div>
+  </div>
+
+
+  <!-- All tests -->
+  <div class="panel all-tests">
+    <h3>All Tests</h3>
+
+     <!-- 🔍 SEARCH BOX -->
+  <div style="margin-bottom:10px;">
+    <input
+      type="text"
+      id="allTestSearch"
+      placeholder="Search tests..."
+      style="
+        width:100%;
+        padding:8px;
+        border:1px solid #ccc;
+        border-radius:6px;
+      "
+    />
+  </div>
+
+    <div class="table-wrapper">
+    <table id="allTable">
+      <thead><tr><th>Test</th><th>Frequency (days)</th><th>Last Done</th><th>Next Due</th><th>Status</th><th id="allTestActionHead">Actions</th></tr></thead>
+      <tbody></tbody>
+    </table>
+    </div>
+  </div>
+
+  <!-- History -->
+  <div class="panel history-tests">
+    <h3>History</h3>
+    <div class="table-wrapper">
+    <table id="historyTable">
+      <thead><tr><th>Test</th><th>Done Date</th><th>Status</th></tr></thead>
+      <tbody></tbody>
+    </table>
+    </div>
+  </div>
+</div>
+
+<!-- Modal for Mark Done Early (date picker) -->
+<div id="modalBackdrop" class="modal-backdrop">
+  <div class="modal">
+    <h3>Select completion date</h3>
+    <div class="small">Pick the actual date you performed the test. This will become Last Done and Next Due = selected + frequency.</div>
+    <div style="margin-top:12px">
+      <input id="modalDate" type="date">
+    </div>
+    <div style="margin-top:12px; text-align:right;">
+      <button id="modalCancel" class="secondary">Cancel</button>
+      <button id="modalSave">Save</button>
+    </div>
+  </div>
+</div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/xlsx-js-style@1.2.0/dist/xlsx.bundle.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script>
+const API_URL = "https://script.google.com/macros/s/AKfycbwObex8RkWS1Ct4rX3jOQiUfhT23IS4Pr1SKmaRmfRjiQnouXoedkYMMU0q5dxyscmLYA/exec";
+
+/* ======= Data & Storage ====== */
+let tests = [];
+
+const testOptions = {
+  "Tank Cleaning Mobile": ["AR-605", "AR-607", "AR-620", "AR-626", "AR-787", "AR-690", "AR-691", "AR-659", "AR-686", "AR-928", "AR-988", "AR-929", "AR-926"],
+  "Tank Cleaning Static": ["DBM-01", "DBM-02", "DBM-03", "DBM-04", "DBM-05", "DBM-06", "DBM-07", "DBM-08", "DBM-09", "DBM-10", "DBM-11", "DBM-12", "DBM-13", "DBM-14", "DBM-15"],
+  "Tank Inspection Static": ["DBM-01", "DBM-02", "DBM-03", "DBM-04", "DBM-05", "DBM-06", "DBM-07", "DBM-08", "DBM-09", "DBM-10", "DBM-11", "DBM-12", "DBM-13", "DBM-14", "DBM-15"],
+  "RD-03 Strainer Check": ["LS-01", "LS-02", "LS-03", "LS-05", "LS-06", "LS-07", "LS-08", "BS-01", "BS-02", "BS-06", "BS-07", "BS-08", "BS-09", "FS-03", "Y1", "Y2", "Y3", "Y4"],
+  "RD-04 Conductivity Check": ["DBM-01", "DBM-02", "DBM-03", "DBM-04", "DBM-05", "DBM-06", "DBM-07", "DBM-08", "DBM-09", "DBM-11", "DBM-12", "DBM-13", "DBM-14", "DBM-15", "DBM-01 TO DBM-07", "DBM-11 TO DBM-15"],
+  "Microbiological Test": ["DBM-01", "DBM-02", "DBM-03", "DBM-04", "DBM-05", "DBM-06", "DBM-07", "DBM-08", "DBM-09", "DBM-10", "DBM-11", "DBM-12", "DBM-13", "DBM-14", "DBM-15", "OWS"],
+  "Filter Inspection Static": ["FM-01", "FM-04", "FM-05", "FWS-01", "FWS-03", "FWS-04", "FWS-05"],
+  "Filter Change Static": ["FM-01", "FM-04", "FM-05", "FWS-01", "FWS-03", "FWS-04", "FWS-05"],
+  "Filter Inspection Mobile": ["AR-605", "AR-607", "AR-620", "AR-626", "AR-787", "AR-690", "AR-691", "AR-659", "AR-686", "AR-928", "AR-988", "AR-929", "AR-926"],
+  "Filter Change Mobile": ["AR-605", "AR-607", "AR-620", "AR-626", "AR-787", "AR-690", "AR-691", "AR-659", "AR-686", "AR-928", "AR-988", "AR-929", "AR-926"],
+  "RD-08 Air Vent Check": ["DBM-01", "DBM-02", "DBM-03", "DBM-04", "DBM-05", "DBM-06", "DBM-07", "DBM-08", "DBM-09", "DBM-10", "DBM-11", "DBM-12", "DBM-13", "DBM-14", "DBM-15", "DBM-01 TO DBM-07","DBM-08 TO DBM-09", "DBM-11 TO DBM-15", "WT01", "WT02"],
+  "RD-09 Emergency Stop Button Check": ["ESB01 TO ESB02", "ESB03 TO ESB06", "ESB07"],
+  "RD-10 DRDP Mobile": ["AR-605", "AR-607", "AR-620", "AR-626", "AR-787", "AR-690", "AR-691", "AR-659", "AR-686", "AR-928", "AR-988", "AR-929", "AR-926"],
+  "RD-10 DRDP Static": ["FM-01", "FM-04", "FM-05", "FWS-01", "FWS-03", "FWS-04", "FWS-05"],
+  "RD-11 Corrosion Test Static": ["DBM-01", "DBM-02", "DBM-03", "DBM-04", "DBM-05", "DBM-06", "DBM-07", "DBM-08", "DBM-09", "DBM-11", "DBM-12", "DBM-13", "DBM-14", "DBM-15"],
+  "Dimensions of Cu/Ag Strip": ["Cu Strip 01 To 03", "Ag Strip 01 To 03"],
+  "RD-12 Gravimetric Test Mobile": ["AR-605", "AR-607", "AR-620", "AR-626", "AR-787", "AR-690", "AR-691", "AR-659", "AR-686", "AR-928", "AR-988", "AR-929", "AR-926"],
+  "RD-12 Gravimetric Test Static": ["FM-01", "FM-04", "FM-05", "FWS-01", "FWS-03", "FWS-04", "FWS-05"],
+  "RD-13 Colorimetric Test Mobile": ["AR-605", "AR-607", "AR-620", "AR-626", "AR-787", "AR-690", "AR-691", "AR-659", "AR-686", "AR-928", "AR-988", "AR-929", "AR-926"],
+  "RD-13 Colorimetric Test Static": ["FM-01", "FM-04", "FM-05", "FWS-01", "FWS-03", "FWS-04", "FWS-05"],
+  "RD-14 High Level Alarm": ["DBM-11", "DBM-12", "DBM-13", "DBM-14"],
+  "RD-18 Pressure Control Valve": ["AR-605", "AR-607", "AR-620", "AR-626", "AR-787", "AR-690", "AR-691", "AR-659", "AR-686", "AR-928", "AR-988", "AR-929", "AR-926"],
+  "RD-21 Hose Pressure Test Mobile": ["AR-605", "AR-607", "AR-620", "AR-626", "AR-787", "AR-690", "AR-691", "AR-659", "AR-686", "AR-928", "AR-988", "AR-929", "AR-926", "Topup Hose HRS H1", "Topup Hose HRS H2", "Decantation Hose HRS H1", "Decantation Hose HRS H2", "Decantation Hose HRS H3", "Decantation Hose HRS H4", "Topup Hose MB", "Decantation Hose MB H1", "Decantation Hose MB H2",],
+  "RD-22 Floating Suction Check": ["DBM-01", "DBM-02", "DBM-03", "DBM-04", "DBM-05", "DBM-06", "DBM-07", "DBM-08", "DBM-09", "DBM-10", "DBM-11", "DBM-12", "DBM-13", "DBM-14", "DBM-15", "DBM-01 TO DBM-07", "DBM-11 TO DBM-14"],
+  "RD-24 In Use Hydro Verification": ["AR-605", "AR-607", "AR-620", "AR-626", "AR-787", "AR-690", "AR-691", "AR-659", "AR-686", "AR-928", "AR-988", "AR-929", "AR-926", "VVIP-KIT", "HRS-TT", "MB-TT", "SITE-A"],
+  "RD-24 In Use Thermometer Verification": ["AR-605", "AR-607", "AR-620", "AR-626", "AR-787", "AR-690", "AR-691", "AR-659", "AR-686", "AR-928", "AR-988", "AR-929", "AR-926", "CUP-HRS", "CUP-MB", "HRS-TT", "LAB-Copper", "LAB-Silver", "MB-TT", "Water Tank[AG]", "VVIP-KIT"],
+  "RD-24 In Use Pressure Gauge Verification Mobile": ["AR-605", "AR-607", "AR-620", "AR-626", "AR-787", "AR-690", "AR-691", "AR-659", "AR-686", "AR-928", "AR-988", "AR-929", "AR-926"],
+  "RD-24 In Use Pressure Gauge Verification Static": ["PP-01", "PP-02", "PP-03", "PP-04", "PP-06", "PP-07", "PP-08", "PP-09", "FE 1 PG-07", "FE 1 PG-08", "JK 1 PG-06", "JK 1 PG-05", "JK 2 PG-03", "JK 2 PG-04", "FE 2 PG-02", "FE 2 PG-01", "PG-09 Hydrant", "Millipore Kit", "HPT", "Test Rig 2"],
+  "RD-25 Bulk Meter Verification": ["AR-605", "AR-607", "AR-620", "AR-626", "AR-787", "AR-690", "AR-691", "AR-659", "AR-686", "AR-928", "AR-988", "AR-929", "AR-926"]
+  };
+const testList = Object.keys(testOptions);
+let history = [];
+let settings = { dueSoonDays: 3, notifyEnabled: false };
+
+if (!settings.dueSoonDays) settings.dueSoonDays = 3;
+if (settings.notifyEnabled === undefined) settings.notifyEnabled = false;
+
+const input = document.getElementById("testName");
+const suggestionBox = document.getElementById("suggestionsBox");
+let selectedIndex = -1;
+
+input.addEventListener("input", function () {
+  const value = this.value.toLowerCase();
+  suggestionBox.innerHTML = "";
+  selectedIndex = -1;
+
+  if (!value) {
+    suggestionBox.style.display = "none";
+    return;
+  }
+
+  const filtered = testList
+    .filter(t => t.toLowerCase().includes(value))
+    .sort((a, b) => a.toLowerCase().indexOf(value) - b.toLowerCase().indexOf(value));
+
+  if (filtered.length === 0) {
+    suggestionBox.style.display = "none";
+    return;
+  }
+
+  filtered.forEach((item, index) => {
+    const div = document.createElement("div");
+    div.textContent = item;
+    div.style.padding = "6px 10px";
+    div.style.fontSize = "13px";
+    div.style.lineHeight = "1.4";
+    div.style.cursor = "pointer";
+
+    div.onclick = () => {
+      input.value = item;
+      suggestionBox.style.display = "none";
+      triggerSubOptions(item);
+    };
+
+    div.onmouseover = () => {
+      selectedIndex = index;
+      updateSelection(suggestionBox.querySelectorAll("div"));
+    };
+
+    suggestionBox.appendChild(div);
+  });
+
+  suggestionBox.style.display = "block";
+});
+
+input.addEventListener("keydown", function (e) {
+  const items = suggestionBox.querySelectorAll("div");
+
+  if (!items.length) return;
+
+  if (e.key === "ArrowDown") {
+    selectedIndex++;
+    if (selectedIndex >= items.length) selectedIndex = 0;
+    updateSelection(items);
+  }
+
+  if (e.key === "ArrowUp") {
+    selectedIndex--;
+    if (selectedIndex < 0) selectedIndex = items.length - 1;
+    updateSelection(items);
+  }
+
+  if (e.key === "Enter") {
+    e.preventDefault();
+    if (selectedIndex > -1) {
+      items[selectedIndex].click();
+    }
+  }
+});
+
+
+
+/* ======= Utility functions ====== */
+async function saveAll(){
+  await fetch(API_URL, {
+    method: "POST",
+    body: JSON.stringify({
+      action: "saveAll",
+      tests,
+      history,
+      settings
+    })
+  });
+}
+
+function todayStr(){
+  return new Date().toISOString().slice(0,10);
+}
+
+
+function addDaysTo(dateStr, days, exact=false){
+
+let d = new Date(dateStr);
+
+days = Number(days);
+
+if(exact){
+d.setDate(d.getDate()+days);
+}
+
+else if(days>7){
+d.setDate(d.getDate()+days-1);
+}
+
+else{
+d.setDate(d.getDate()+days);
+}
+
+return d.toISOString().slice(0,10);
+
+}
+
+
+async function loadAll() {
+
+  try {
+
+    const res = await fetch(API_URL);
+
+    if (!res.ok) {
+      throw new Error("HTTP error " + res.status);
+    }
+
+    const data = await res.json();
+
+    tests = data.tests || [];
+    history = data.history || [];
+    settings = data.settings || settings;
+
+    document.getElementById('dueSoonDays').value =
+      settings.dueSoonDays;
+
+    renderAll();
+
+  } catch(err) {
+
+    console.error(err);
+
+    alert(
+      "Failed to load data. Check Internet Connection."
+    );
+  }
+}
+
+
+
+function isReminderDay(t) {
+  if (!t || !t.nextDue || !t.reminderDays || Number(t.reminderDays) <= 0) return false;
+
+  // Parse nextDue and today's date as local
+  const nextDueDate = new Date(t.nextDue + 'T00:00:00'); // force local midnight
+  const todayDate = new Date(todayStr() + 'T00:00:00');
+
+  // Compute reminder date = nextDue - reminderDays
+  const reminderDate = new Date(nextDueDate);
+  reminderDate.setDate(reminderDate.getDate() - Number(t.reminderDays));
+
+  // Compare only year, month, day
+  return reminderDate.getFullYear() === todayDate.getFullYear() &&
+         reminderDate.getMonth() === todayDate.getMonth() &&
+         reminderDate.getDate() === todayDate.getDate();
+}
+
+function isReminderWindow(t) {
+  if (!t || !t.nextDue || !t.reminderDays || Number(t.reminderDays) <= 0)
+    return false;
+
+  const today = new Date(todayStr() + 'T00:00:00');
+  const nextDue = new Date(t.nextDue + 'T00:00:00');
+
+  const reminderStart = new Date(nextDue);
+  reminderStart.setDate(reminderStart.getDate() - Number(t.reminderDays));
+
+  // today is between reminder start and due date (inclusive)
+  return today >= reminderStart && today <= nextDue;
+}
+
+function daysBetween(aDateStr, bDateStr){
+  let a = new Date(aDateStr), b = new Date(bDateStr);
+  let diff = Math.floor((a - b)/(1000*60*60*24));
+  return diff;
+}
+
+/* ======= UI elements ====== */
+const dueSoonInput = document.getElementById('dueSoonDays');
+dueSoonInput.value = settings.dueSoonDays;
+dueSoonInput.addEventListener('change', ()=>{
+  settings.dueSoonDays = Number(dueSoonInput.value);
+  saveAll();
+  renderAll();
+});
+
+const enableNotifyBtn = document.getElementById('enableNotifyBtn');
+enableNotifyBtn.addEventListener('click', async ()=>{
+  if (!("Notification" in window)) {
+    alert("Desktop notifications are not supported by this browser.");
+    return;
+  }
+  const perm = await Notification.requestPermission();
+  settings.notifyEnabled = (perm === 'granted');
+  saveAll();
+  renderAll();
+});
+
+
+
+/* Show/hide custom days */
+document.getElementById('frequency').addEventListener('change', function(){
+  document.getElementById('customDaysWrap').style.display = this.value === 'custom' ? 'block' : 'none';
+});
+
+function triggerSubOptions(value) {
+  const subWrap = document.getElementById('subOptionWrap');
+  const subSelect = document.getElementById('subOption');
+
+  if (testOptions[value]) {
+    subWrap.style.display = 'block';
+    subSelect.innerHTML = "";
+
+    testOptions[value].forEach(opt => {
+      const option = document.createElement('option');
+      option.value = opt;
+      option.textContent = opt;
+      subSelect.appendChild(option);
+    });
+
+  } else {
+    subWrap.style.display = 'none';
+    subSelect.innerHTML = "";
+  }
+}
+
+input.addEventListener("blur", function () {
+  setTimeout(() => {
+    suggestionBox.style.display = "none";
+  }, 200);
+
+  const value = input.value.trim();
+  triggerSubOptions(value);
+});
+
+/* Add test */
+document.getElementById('addBtn').addEventListener('click', ()=>{
+let baseName = document.getElementById('testName').value;
+if (!baseName) return alert('Select test');
+
+const subOption = document.getElementById('subOption').value;
+
+let name = baseName;
+
+if (subOption) {
+  name = baseName + " " + subOption;
+}
+  if (!name) return alert('Enter test name');
+
+  let freqVal = document.getElementById('frequency').value;
+  let freqDays = freqVal === 'custom' ? Number(document.getElementById('customDays').value) : Number(freqVal);
+  if (!freqDays || freqDays <= 0) return alert('Invalid frequency days');
+
+  const lastDone = document.getElementById('lastDone').value; // optional
+  const nextDueManual = document.getElementById('nextDueManual').value; // optional
+  const reminderDaysInput = Number(document.getElementById('reminderDays').value || 0);
+  const exactDays =
+  document.getElementById('exactDays').checked;
+
+  let nextDue = '';
+  if (nextDueManual) nextDue = nextDueManual;
+  else if (lastDone) nextDue = addDaysTo(
+                                lastDone,
+                                freqDays,
+                                exactDays
+                                );
+  else nextDue = todayStr();
+
+  tests.push({
+    id: Date.now() + Math.floor(Math.random()*1000),
+    name,
+    frequencyDays: freqDays,
+    exactDays: exactDays,
+    lastDone: lastDone || '',
+    nextDue,
+    reminderDays: reminderDaysInput,  // NEW
+    onHold: false,
+    holdReason: ""
+      });
+
+  // reset fields
+  document.getElementById('testName').value=''; 
+  
+  document.getElementById('subOptionWrap').style.display = 'none';
+  document.getElementById('subOption').innerHTML = '';
+  
+  document.getElementById('lastDone').value=''; document.getElementById('nextDueManual').value=''; document.getElementById('customDays').value=''; document.getElementById('reminderDays').value='0';
+
+  saveAll();
+  renderAll();
+});
+
+/* ======= Render functions ======= */
+function getStatusForTest(t){
+  if (t.onHold === true) {
+    return { cls: 'dueSoon', label: 'On Hold', daysLeft: 0, isReminder: false };
+  }
+  const today = todayStr();
+  const next = t.nextDue;
+  const diffDays = Math.ceil((new Date(next) - new Date(today)) / (1000*60*60*24));
+  // Reminder check
+  const isReminder = isReminderDay(t);
+
+
+  if (new Date(next) < new Date(today)) return { cls: 'overdue', label: isReminder ? 'Overdue / Reminder' : 'Overdue', daysLeft: diffDays, isReminder };
+  if (diffDays <= settings.dueSoonDays || isReminder) return { cls: 'dueSoon', label: isReminder ? 'Reminder' : 'Due soon', daysLeft: diffDays, isReminder };
+  return { cls: 'ok', label: 'OK', daysLeft: diffDays, isReminder };
+}
+
+function renderAll(){
+  // reminder banner
+  const banner = document.getElementById('reminderBanner');
+  banner.style.display = 'none';
+  banner.className = 'panel';
+
+  const today = todayStr();
+
+  // Fill All Tests
+  const allBody = document.querySelector('#allTable tbody');
+  allBody.innerHTML = '';
+
+  const searchValue = document
+  .getElementById("allTestSearch")
+  .value
+  .toLowerCase();
+
+
+tests.sort((a,b)=>{
+
+if(!a.completedAt && !b.completedAt)
+return String(a.name || "").localeCompare(
+       String(b.name || "")
+);
+
+if(!a.completedAt) return -1;
+
+if(!b.completedAt) return 1;
+
+// older completions higher
+// newest completions lower
+return a.completedAt - b.completedAt;
+
+})
+  .filter(t => t.name.toLowerCase().includes(searchValue))
+  .forEach((t, idx) => {
+    const status = getStatusForTest(t);
+    const row = document.createElement('tr');
+    row.className = status.cls === 'ok' ? 'ok' : status.cls === 'dueSoon' ? 'dueSoon' : 'overdue';
+    // include reminderDays in display
+
+const statusText = t.onHold
+  ? `On Hold (${t.holdReason})`
+  : (status.isReminder
+      ? `${status.label} (reminder ${t.reminderDays}d)`
+      : status.label + (status.daysLeft!==undefined ? ' ('+status.daysLeft+'d)' : '')
+    );
+
+
+    row.innerHTML = `
+      <td>${t.name}</td>
+      <td>${t.frequencyDays}</td>
+      <td>${t.lastDone || '-'}</td>
+      <td>${t.nextDue}</td>
+      <td>${statusText}</td>
+      <td class="actions">
+      ${
+      sessionStorage.getItem("role")==="admin"
+      ?
+      `
+      <button onclick="doMarkDone(${t.id})">Test Done Today</button>
+      <button onclick="openEarlyModal(${t.id})">Mark Done Early</button>
+      <button onclick="editTest(${t.id})">Edit</button>
+      <button onclick="deleteTest(${t.id})">Delete</button>
+      `
+      :
+      ''
+      }
+      </td>
+    `;
+    allBody.appendChild(row);
+  });
+
+  // Today's Work (due today or overdue OR reminder date)
+  const todayBody = document.querySelector('#todayTable tbody');
+  todayBody.innerHTML = '';
+  tests.forEach(t => {
+    const st = getStatusForTest(t);
+
+let isReminderToday = isReminderDay(t);
+let isReminderActive = isReminderWindow(t);
+
+if (
+  st.cls === 'overdue' ||
+  t.nextDue === today ||
+  isReminderToday ||
+  isReminderActive
+) {
+      const tr = document.createElement('tr');
+      // If reminder today, highlight as dueSoon (so yellow)
+      if (isReminderToday) tr.className = 'dueSoon';
+      else tr.className = st.cls === 'ok' ? 'ok' : st.cls === 'dueSoon' ? 'dueSoon' : 'overdue';
+
+      // Action labels: show 'Reminder' badge if reminder today
+      let actionLabel = '';
+if (isReminderActive)
+  actionLabel = `<div style="font-weight:600;color:#6b4f00;margin-bottom:4px;">
+    Reminder active (${t.reminderDays}d)
+  </div>`;
+
+      tr.innerHTML = `
+        <td>${actionLabel}${t.name}</td>
+        <td>${t.nextDue}</td>
+      <td>
+
+        <button 
+          onclick="doMarkDone(${t.id})"
+          ${t.onHold ? 'disabled' : ''}
+        >
+          Test Done Today
+        </button>
+
+        <button 
+          onclick="holdTest(${t.id})" 
+          class="secondary"
+          ${t.onHold ? 'disabled' : ''}
+        >
+          Hold
+        </button>
+
+        ${t.onHold 
+          ? `<button onclick="resumeTest(${t.id})">Resume</button>` 
+          : ''
+        }
+
+        <button 
+          onclick="openEarlyModal(${t.id})"
+          ${t.onHold ? 'disabled' : ''}
+        >
+          Done Early
+        </button>
+
+      </td>
+      `;
+      todayBody.appendChild(tr);
+    }
+  });
+
+// ===== Pending HOLD Tests =====
+const holdBody = document.querySelector('#holdTable tbody');
+holdBody.innerHTML = '';
+
+tests.forEach(t => {
+  if (t.onHold) {
+    const tr = document.createElement('tr');
+
+    tr.innerHTML = `
+      <td>${t.name}</td>
+      <td>${t.nextDue}</td>
+      <td style="color:#b45309; font-weight:500;">
+        ${t.holdReason || '-'}
+      </td>
+      <td>
+        <button onclick="resumeTest(${t.id})">Resume</button>
+      </td>
+    `;
+
+    holdBody.appendChild(tr);
+  }
+});
+
+
+  // History
+  const histBody = document.querySelector('#historyTable tbody');
+  histBody.innerHTML = '';
+  history.slice().reverse().forEach(h => {
+    const tr = document.createElement('tr');
+    tr.innerHTML = `<td>${h.name}</td><td>${h.date}</td><td>${h.status}</td>`;
+    histBody.appendChild(tr);
+  });
+
+  // Build reminder banner content (combine overdue / due soon / reminders)
+  const overdueList = tests.filter(t => getStatusForTest(t).cls === 'overdue');
+  const dueSoonList = tests.filter(t => getStatusForTest(t).cls === 'dueSoon' && !getStatusForTest(t).isReminder);
+  const reminderList = tests.filter(t => getStatusForTest(t).isReminder);
+
+  if (overdueList.length > 0) {
+    banner.style.display = 'block';
+    banner.classList.add('overdue');
+    banner.innerHTML = `<strong>⚠ Overdue:</strong> ${overdueList.map(x => x.name + ' (Due ' + x.nextDue + ')').join(', ')}.`;
+    if (settings.notifyEnabled) {
+      notifyDesktop('Overdue tests', overdueList.map(x=> `${x.name} due ${x.nextDue}`).join('\n'));
+    }
+  } else if (reminderList.length > 0) {
+    banner.style.display = 'block';
+    banner.classList.add('reminder');
+    banner.innerHTML = `<strong>🔔 Reminder:</strong> ${reminderList.map(x => x.name + ' (Due ' + x.nextDue + ' — reminder ' + x.reminderDays + 'd)').join(', ')}.`;
+    if (settings.notifyEnabled) {
+      notifyDesktop('Reminder', reminderList.map(x=> `${x.name} due ${x.nextDue} (reminder ${x.reminderDays}d)`).join('\n'));
+    }
+  } else if (dueSoonList.length > 0) {
+    banner.style.display = 'block';
+    banner.classList.add('duesoon');
+    banner.innerHTML = `<strong>Reminder — Due soon:</strong> ${dueSoonList.map(x => x.name + ' (Due ' + x.nextDue + ')').join(', ')}.`;
+    if (settings.notifyEnabled) {
+      notifyDesktop('Due soon', dueSoonList.map(x=> `${x.name} due ${x.nextDue}`).join('\n'));
+    }
+  } else {
+    banner.style.display = 'none';
+  }
+
+  // update enableNotifyBtn label
+  enableNotifyBtn.textContent = settings.notifyEnabled ? 'Notifications ON' : 'Enable';
+
+
+  // Dashboard Counts
+
+const totalTests = tests.length;
+
+const dueTodayCount = tests.filter(
+  t => t.nextDue === todayStr()
+).length;
+
+const overdueCount = tests.filter(
+  t => getStatusForTest(t).cls === "overdue"
+).length;
+
+const holdCount = tests.filter(
+  t => t.onHold
+).length;
+
+animateValue(
+ document.getElementById("totalTests"),
+ totalTests
+);
+
+document.getElementById("dueTodayCount").textContent =
+  dueTodayCount;
+
+document.getElementById("overdueCount").textContent =
+  overdueCount;
+
+document.getElementById("holdCount").textContent =
+  holdCount;
+
+const completedTodayCount = tests.filter(
+  t => t.lastDone === todayStr()
+).length;
+
+document.getElementById("completedTodayCount").textContent =
+  completedTodayCount;  
+}
+
+function updateWelcomeBanner(){
+
+  const now = new Date();
+
+  const hour = now.getHours();
+
+  let greeting = "Welcome";
+
+  if(hour < 12) greeting = "Good Morning";
+  else if(hour < 17) greeting = "Good Afternoon";
+  else greeting = "Good Evening";
+
+  const role = sessionStorage.getItem("role") || "User";
+
+  document.getElementById("welcomeText").innerText =
+    `${greeting}, ${role.toUpperCase()}`;
+
+  // live clock
+  document.getElementById("liveClock").innerText =
+    now.toLocaleTimeString('en-IN', {
+      hour: '2-digit',
+      minute: '2-digit',
+      second: '2-digit',
+      hour12: true
+    });
+
+  document.getElementById("liveDate").innerText =
+    now.toLocaleDateString('en-IN', {
+      weekday: 'short',
+      day: '2-digit',
+      month: 'short',
+      year: 'numeric'
+    });
+}
+
+updateWelcomeBanner();
+setInterval(updateWelcomeBanner, 1000);
+
+/* ======= CRUD / Actions ======= */
+function findTestIndexById(id){ return tests.findIndex(x => x.id === id); }
+
+function doMarkDone(id){
+  const idx = findTestIndexById(id);
+  if (idx === -1) return;
+  const t = tests[idx];
+  const doneDate = todayStr();
+  history.push({ name: t.name, date: doneDate, status: 'Done' });
+  t.lastDone = doneDate;
+  t.completedAt = Date.now();
+  t.nextDue = addDaysTo(
+    doneDate,
+    t.frequencyDays,
+    t.exactDays
+    );
+  saveAll();
+  renderAll();
+}
+
+let modalTargetId = null;
+function openEarlyModal(id){
+  modalTargetId = id;
+  document.getElementById('modalDate').value = todayStr();
+  document.getElementById('modalBackdrop').style.display = 'flex';
+}
+document.getElementById('modalCancel').addEventListener('click', ()=>{
+  modalTargetId = null;
+  document.getElementById('modalBackdrop').style.display = 'none';
+});
+document.getElementById('modalSave').addEventListener('click', ()=>{
+  const dateChosen = document.getElementById('modalDate').value;
+  if (!dateChosen) return alert('Select a date');
+  const idx = findTestIndexById(modalTargetId);
+  if (idx === -1) return alert('Test not found');
+  const t = tests[idx];
+  history.push({ name: t.name, date: dateChosen, status: 'Done Early' });
+  t.lastDone = dateChosen;
+  t.completedAt = Date.now();
+t.nextDue = addDaysTo(
+dateChosen,
+t.frequencyDays,
+t.exactDays
+);
+  saveAll();
+  modalTargetId = null;
+  document.getElementById('modalBackdrop').style.display = 'none';
+  renderAll();
+});
+
+/* Edit / Delete */
+function editTest(id){
+  const idx = findTestIndexById(id);
+  if (idx === -1) return alert('Not found');
+  const t = tests[idx];
+  // populate fields for quick edit
+  document.getElementById('testName').value = t.name;
+  document.getElementById('frequency').value = t.frequencyDays === 1 || t.frequencyDays === 7 || t.frequencyDays === 30 || t.frequencyDays === 90 || t.frequencyDays === 365 ? String(t.frequencyDays) : 'custom';
+  document.getElementById('customDays').value = (['1','7','30','90','365'].includes(String(t.frequencyDays))) ? '' : t.frequencyDays;
+  document.getElementById('lastDone').value = t.lastDone || '';
+  document.getElementById('nextDueManual').value = t.nextDue || '';
+  document.getElementById('reminderDays').value = t.reminderDays || 0; // NEW: populate reminder
+  // remove old item
+  tests.splice(idx,1);
+  saveAll();
+  renderAll();
+  document.getElementById("adminPanel").scrollIntoView({
+  behavior: "smooth",
+  block: "start"
+});
+}
+
+function deleteTest(id){
+  if (!confirm('Delete this test?')) return;
+  const idx = findTestIndexById(id);
+  if (idx === -1) return;
+  tests.splice(idx,1);
+  saveAll();
+  renderAll();
+}
+
+/* ======= Notifications ======= */
+function notifyDesktop(title, body){
+  if (!settings.notifyEnabled) return;
+  if (Notification.permission === 'granted'){
+    try {
+      new Notification(title, { body, icon: '' });
+    } catch(e){ /* ignore */ }
+  }
+}
+
+/* ======= Periodic checks ======= */
+// Re-check reminders every 60s
+setInterval(renderAll, 60 * 1000);
+
+/* ======= Initialize UI on load ======= */
+(function init(){
+  // show/hide customDays if needed
+  document.getElementById('customDaysWrap').style.display = document.getElementById('frequency').value === 'custom' ? 'block' : 'none';
+  // apply saved notification setting
+  settings.notifyEnabled = settings.notifyEnabled && Notification && Notification.permission === 'granted';
+  loadAll();
+})();
+
+function updateSelection(items) {
+  items.forEach((item, index) => {
+    if (index === selectedIndex) {
+      item.classList.add("active");
+    } else {
+      item.classList.remove("active");
+    }
+  });
+}
+
+function holdTest(id) {
+  const idx = findTestIndexById(id);
+  if (idx === -1) return;
+
+  const t = tests[idx];
+
+  let reason = prompt("Enter HOLD reason (Maintenance / Breakdown / etc):");
+
+  if (!reason || reason.trim() === "") {
+    alert("Hold reason is required!");
+    return;
+  }
+
+  t.onHold = true;
+  t.holdReason = reason.trim();
+
+  history.push({
+    name: t.name,
+    date: todayStr(),
+    status: "On Hold - " + reason
+  });
+
+  saveAll();
+  renderAll();
+}
+
+function resumeTest(id) {
+  const idx = findTestIndexById(id);
+  if (idx === -1) return;
+
+  const t = tests[idx];
+
+  t.onHold = false;
+  t.holdReason = ""; // clear reason
+
+  alert("Test resumed. Now perform the activity.");
+
+  saveAll();
+  renderAll();
+}
+
+
+
+function exportToExcel() {
+
+  const wb = XLSX.utils.book_new();
+
+  /* =======================
+     STYLE FOR HEADER
+  ======================= */
+  const headerStyle = {
+    font: { bold: true, color: { rgb: "FFFFFF" } },
+    fill: { fgColor: { rgb: "165F7F" } }, // your theme blue
+    alignment: { horizontal: "center", vertical: "center" }
+  };
+
+  /* =======================
+     QC TEST SHEET
+  ======================= */
+
+  const testData = tests.map(t => ({
+    "Test Name": t.name,
+    "Frequency (Days)": t.frequencyDays,
+    "Last Done": t.lastDone || "",
+    "Next Due": t.nextDue || "",
+    "Reminder Before (Days)": t.reminderDays || 0
+  }));
+
+  const ws1 = XLSX.utils.json_to_sheet(testData);
+
+  // Apply header style
+  const range1 = XLSX.utils.decode_range(ws1['!ref']);
+  for (let col = range1.s.c; col <= range1.e.c; col++) {
+    const cellAddress = XLSX.utils.encode_cell({ r: 0, c: col });
+    if (ws1[cellAddress]) ws1[cellAddress].s = headerStyle;
+  }
+
+  // Auto column width
+  ws1['!cols'] = Object.keys(testData[0] || {}).map(key => ({
+    wch: Math.max(
+      key.length,
+      ...testData.map(row => String(row[key] || "").length)
+    ) + 2
+  }));
+
+  ws1['!freeze'] = { xSplit: 0, ySplit: 1 };
+
+  XLSX.utils.book_append_sheet(wb, ws1, "All Tests");
+
+
+  /* =======================
+     HISTORY SHEET
+  ======================= */
+
+  const historyData = history.map(h => ({
+    "Test Name": h.name,
+    "Completion Date": h.date,
+    "Status": h.status
+  }));
+
+  const ws2 = XLSX.utils.json_to_sheet(historyData);
+
+  const range2 = XLSX.utils.decode_range(ws2['!ref']);
+  for (let col = range2.s.c; col <= range2.e.c; col++) {
+    const cellAddress = XLSX.utils.encode_cell({ r: 0, c: col });
+    if (ws2[cellAddress]) ws2[cellAddress].s = headerStyle;
+  }
+
+  ws2['!cols'] = Object.keys(historyData[0] || {}).map(key => ({
+    wch: Math.max(
+      key.length,
+      ...historyData.map(row => String(row[key] || "").length)
+    ) + 2
+  }));
+
+  ws2['!freeze'] = { xSplit: 0, ySplit: 1 };
+
+  XLSX.utils.book_append_sheet(wb, ws2, "History");
+
+
+  /* =======================
+     DOWNLOAD FILE
+  ======================= */
+
+  const today = new Date().toISOString().slice(0,10);
+  XLSX.writeFile(wb, `Test_Tracker_${today}.xlsx`);
+}
+
+
+
+function generateMonthlyPDF() {
+
+  const { jsPDF } = window.jspdf;
+
+  const doc = new jsPDF("p", "mm", "a4");
+
+  const today = new Date();
+
+  const month = today.getMonth();
+  const year = today.getFullYear();
+
+  const firstDay = new Date(year, month, 1);
+  const lastDay = new Date(year, month + 1, 0);
+
+  let grouped = {};
+
+  tests.forEach(t => {
+
+    if (!t.nextDue) return;
+
+    let due = new Date(t.nextDue);
+
+    while (due <= lastDay) {
+
+      if (due >= firstDay) {
+
+        const dueStr = due.toISOString().slice(0,10);
+
+        if (!grouped[dueStr]) {
+          grouped[dueStr] = [];
+        }
+
+        let status = "Pending";
+
+        if (dueStr < todayStr()) {
+          status = "Overdue";
+        }
+
+        if (dueStr === todayStr()) {
+          status = "Due Today";
+        }
+
+        grouped[dueStr].push({
+          test: t.name,
+          status: status
+        });
+
+      }
+
+      due.setDate(
+        due.getDate() + Number(t.frequencyDays)
+      );
+
+    }
+
+  });
+
+  const sortedDates = Object.keys(grouped).sort();
+
+  // ===== HEADER =====
+
+  // ===== COMPANY HEADER =====
+
+  doc.setFillColor(22,95,127);
+
+  doc.rect(0, 0, 210, 22, "F");
+
+  doc.setTextColor(255);
+
+  doc.setFontSize(18);
+
+  doc.text(
+    "IOSL QC TEST REPORT",
+    14,
+    14
+  );
+
+  doc.setFontSize(10);
+
+  doc.text(
+    "Dabolim AFS",
+    14,
+    20
+  );
+
+  // ===== REPORT TITLE =====
+
+  doc.setTextColor(22,95,127);
+
+  doc.setFontSize(16);
+
+  doc.text(
+    "MONTHLY TEST SCHEDULE REPORT",
+    14,
+    34
+  );
+
+
+  doc.setFontSize(11);
+
+  doc.setTextColor(90);
+
+  doc.text(
+    `${today.toLocaleString('default', { month:'long' })} ${year}`,
+    14,
+    42
+  );
+
+  // ===== SUMMARY =====
+
+  let total = 0;
+
+  sortedDates.forEach(d => {
+    total += grouped[d].length;
+  });
+
+  doc.setFontSize(10);
+
+  doc.text(
+    `Total Scheduled Tests: ${total}`,
+    14,
+    50
+  );
+
+  let y = 58;
+
+  // ===== GROUP BY DATE =====
+
+  sortedDates.forEach(date => {
+
+    // PAGE BREAK
+    if (y > 260) {
+      doc.addPage();
+      y = 20;
+    }
+
+    // DATE HEADER
+    doc.setFillColor(22,95,127);
+
+    doc.rect(14, y, 182, 10, "F");
+
+    doc.setTextColor(255);
+
+    doc.setFontSize(11);
+
+    doc.text(
+      `Date: ${date}`,
+      18,
+      y + 6
+    );
+
+    y += 12;
+
+    // TABLE HEADER
+    doc.setFillColor(230,230,230);
+
+    doc.rect(14, y, 182, 8, "F");
+
+    doc.setTextColor(0);
+
+    doc.setFontSize(10);
+
+    doc.text("Sr No", 18, y + 5);
+
+    doc.text("Test Name", 40, y + 5);
+
+    doc.text("Status", 165, y + 5);
+
+    y += 8;
+
+    // TEST ROWS
+    grouped[date].forEach((item, index) => {
+
+      if (y > 275) {
+        doc.addPage();
+        y = 20;
+      }
+
+      // ROW BORDER
+      doc.rect(14, y, 182, 8);
+
+      // COLUMN LINES
+      doc.line(32, y, 32, y + 8);
+
+      doc.line(155, y, 155, y + 8);
+
+      // SR NO
+      doc.setTextColor(0);
+
+      doc.text(
+        String(index + 1),
+        18,
+        y + 5
+      );
+
+      // TEST NAME
+      let name = item.test;
+
+      if (name.length > 55) {
+        name = name.substring(0,52) + "...";
+      }
+
+      doc.text(
+        name,
+        36,
+        y + 5
+      );
+
+      // STATUS COLOR
+      if (item.status === "Overdue") {
+
+        doc.setTextColor(200,0,0);
+
+      } else if (item.status === "Due Today") {
+
+        doc.setTextColor(180,120,0);
+
+      } else {
+
+        doc.setTextColor(0,120,0);
+
+      }
+
+      doc.text(
+        item.status,
+        160,
+        y + 5
+      );
+
+      y += 8;
+
+    });
+
+    y += 10;
+
+  });
+
+  // ===== FOOTER =====
+
+  doc.setFontSize(9);
+
+  doc.setTextColor(120);
+
+  doc.text(
+    `Generated on ${todayStr()}`,
+    14,
+    290
+  );
+
+  const pageCount = doc.internal.getNumberOfPages();
+
+  for (let i = 1; i <= pageCount; i++) {
+
+    doc.setPage(i);
+
+    doc.setFontSize(9);
+
+    doc.setTextColor(100);
+
+    doc.text(
+      `Page ${i} of ${pageCount}`,
+      doc.internal.pageSize.width - 40,
+      doc.internal.pageSize.height - 10
+    );
+  }
+
+
+  // ===== SAVE =====
+
+  doc.save(
+    `Monthly_Test_Report_${year}_${month+1}.pdf`
+  );
+
+}
+
+function generateDailyPDF() {
+
+  const { jsPDF } = window.jspdf;
+
+  const doc = new jsPDF("p", "mm", "a4");
+
+  const today = todayStr();
+
+  let dueToday = [];
+  let overdue = [];
+  let reminders = [];
+  let holdTests = [];
+  let completedToday = [];
+
+  tests.forEach(t => {
+
+    const status = getStatusForTest(t);
+
+    if (t.nextDue === today) {
+      dueToday.push(t);
+    }
+
+    if (status.cls === "overdue") {
+      overdue.push(t);
+    }
+
+    if (isReminderWindow(t)) {
+      reminders.push(t);
+    }
+
+    if (t.onHold) {
+      holdTests.push(t);
+    }
+
+    if (t.lastDone === today) {
+      completedToday.push(t);
+    }
+
+  });
+
+  // ===== HEADER =====
+
+  // ===== COMPANY HEADER =====
+
+  doc.setFillColor(22,95,127);
+
+  doc.rect(0, 0, 210, 22, "F");
+
+  doc.setTextColor(255);
+
+  doc.setFontSize(18);
+
+  doc.text(
+    "IOSL QC TEST REPORT",
+    14,
+    14
+  );
+
+  doc.setFontSize(10);
+
+  doc.text(
+    "Dabolim AFS",
+    14,
+    20
+  );
+
+  // ===== REPORT TITLE =====
+
+  doc.setTextColor(22,95,127);
+
+  doc.setFontSize(16);
+
+  doc.text(
+    "DAILY TEST REPORT",
+    14,
+    34
+  );
+
+  doc.setFontSize(11);
+
+  doc.setTextColor(80);
+
+  doc.text(
+    `Date: ${today}`,
+    14,
+    42
+  );
+
+  let y = 55;
+
+  // ===== SECTION FUNCTION =====
+
+  function addSection(title, data, color) {
+
+    if (y > 260) {
+      doc.addPage();
+      y = 20;
+    }
+
+    // Section Header
+    doc.setFillColor(...color);
+
+    doc.rect(14, y, 182, 10, "F");
+
+    doc.setTextColor(255);
+
+    doc.setFontSize(11);
+
+    doc.text(
+      title,
+      18,
+      y + 6
+    );
+
+    y += 14;
+
+    if (data.length === 0) {
+
+      doc.setTextColor(100);
+
+      doc.text(
+        "No records",
+        20,
+        y
+      );
+
+      y += 10;
+
+      return;
+    }
+
+    data.forEach((t, index) => {
+
+      if (y > 280) {
+        doc.addPage();
+        y = 20;
+      }
+
+      doc.setTextColor(20);
+
+    doc.rect(14, y - 5, 182, 9);
+
+    doc.text(
+      `${index + 1}. ${t.name}`,
+      18,
+      y + 1
+    );
+
+    doc.text(
+      `Due: ${t.nextDue}`,
+      145,
+      y + 1
+    );
+
+    y += 11;
+
+    });
+
+    y += 6;
+
+  }
+
+  // ===== SECTIONS =====
+
+  addSection(
+    "Tests Due Today",
+    dueToday,
+    [22,95,127]
+  );
+
+  addSection(
+    "Overdue Tests",
+    overdue,
+    [200,0,0]
+  );
+
+  addSection(
+    "Reminder Active Tests",
+    reminders,
+    [180,120,0]
+  );
+
+  addSection(
+    "On Hold Tests",
+    holdTests,
+    [120,120,120]
+  );
+
+  addSection(
+    "Completed Today",
+    completedToday,
+    [0,120,0]
+  );
+
+  // ===== SUMMARY =====
+
+  if (y > 250) {
+    doc.addPage();
+    y = 20;
+  }
+
+  doc.setFontSize(12);
+
+  doc.setTextColor(22,95,127);
+
+  doc.text(
+    "Summary",
+    14,
+    y
+  );
+
+  y += 10;
+
+  doc.setFontSize(10);
+
+  doc.setTextColor(20);
+
+  doc.text(
+    `Total Due Today: ${dueToday.length}`,
+    18,
+    y
+  );
+
+  y += 8;
+
+  doc.text(
+    `Total Overdue: ${overdue.length}`,
+    18,
+    y
+  );
+
+  y += 8;
+
+  doc.text(
+    `Total Completed Today: ${completedToday.length}`,
+    18,
+    y
+  );
+
+  // ===== FOOTER =====
+
+  doc.setFontSize(9);
+
+  doc.setTextColor(120);
+
+  doc.text(
+    `Generated on ${today}`,
+    14,
+    290
+  );
+
+  const pageCount = doc.internal.getNumberOfPages();
+
+  for (let i = 1; i <= pageCount; i++) {
+
+    doc.setPage(i);
+
+    doc.setFontSize(9);
+
+    doc.setTextColor(100);
+
+    doc.text(
+      `Page ${i} of ${pageCount}`,
+      doc.internal.pageSize.width - 40,
+      doc.internal.pageSize.height - 10
+    );
+  }  
+
+  // ===== SAVE =====
+
+  doc.save(
+    `Daily_Test_Report_${today}.pdf`
+  );
+
+}
+
+function animateValue(el,target){
+
+let current=0;
+
+const timer=setInterval(()=>{
+
+current++;
+
+el.textContent=current;
+
+if(current>=target){
+clearInterval(timer);
+}
+
+},20);
+
+}
+
+</script>
+
+<script>
+
+if(sessionStorage.getItem("role")==="user"){
+
+document.getElementById("adminPanel").style.display="none";
+
+document.getElementById("allTestActionHead").style.display="none";
+
+}
+
+document.getElementById("allTestSearch").addEventListener("input", () => {
+  renderAll();
+});
+
+</script>
+
+<div style="
+text-align:center;
+margin-top:20px;
+font-size:12px;
+color:#666;
+">
+IOSL QC Test Tracking System
+</div>
+
+<!-- Logout Modal -->
+<div id="logoutModal" class="modal-backdrop">
+
+  <div class="modal" style="width:340px">
+
+    <h3 style="margin-bottom:10px;color:#165f7f">
+      Confirm Logout
+    </h3>
+
+    <p style="font-size:14px;color:#555;line-height:1.5">
+      Are you sure you want to logout from the QC Test Tracker system?
+    </p>
+
+    <div style="
+      display:flex;
+      justify-content:flex-end;
+      gap:10px;
+      margin-top:20px;
+    ">
+
+      <button
+        onclick="closeLogoutModal()"
+        class="secondary"
+      >
+        Cancel
+      </button>
+
+      <button
+        onclick="confirmLogout()"
+        style="background:#dc3545"
+      >
+        Logout
+      </button>
+
+    </div>
+
+  </div>
+
+</div>
+
+</body>
+<script>
+if (sessionStorage.getItem("qc_logged") !== "yes") {
+  location.href = "login.html";
+}
+</script>
+
+<script>
+
+function openLogoutModal() {
+
+  document.getElementById("logoutModal")
+  .style.display = "flex";
+
+}
+
+function closeLogoutModal() {
+
+  document.getElementById("logoutModal")
+  .style.display = "none";
+
+}
+
+function confirmLogout() {
+
+  sessionStorage.clear();
+
+  location.href = "login.html";
+
+}
+
+</script>
+
+
+</html>
