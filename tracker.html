@@ -1,4 +1,4 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="utf-8" />
@@ -473,6 +473,7 @@ button{
           <option value="7">Weekly</option>
           <option value="30">Monthly (30d)</option>
           <option value="90">Quarterly (90d)</option>
+          <option value="180">Six Monthly (180)</option>
           <option value="365">Yearly (365d)</option>
           <option value="custom">Custom days</option>
         </select>
@@ -764,26 +765,57 @@ function todayStr(){
 }
 
 
-function addDaysTo(dateStr, days, exact=false){
+function addCalendarCycle(dateStr, frequencyDays) {
 
-let d = new Date(dateStr);
+  let [y, m, d] = dateStr.split("-").map(Number);
 
-days = Number(days);
+  let date = new Date(y, m - 1, d);
 
-if(exact){
-d.setDate(d.getDate()+days);
-}
+  frequencyDays = Number(frequencyDays);
 
-else if(days>7){
-d.setDate(d.getDate()+days-1);
-}
+  // DAILY
+  if (frequencyDays === 1) {
+    date.setDate(date.getDate() + 1);
+  }
 
-else{
-d.setDate(d.getDate()+days);
-}
+  // WEEKLY
+  else if (frequencyDays === 7) {
+    date.setDate(date.getDate() + 7);
+  }
 
-return d.toISOString().slice(0,10);
+  // MONTHLY (any 30-based entry)
+  else if (frequencyDays === 30) {
+    date.setMonth(date.getMonth() + 1);
+  }
 
+  // QUARTERLY
+  else if (frequencyDays === 90) {
+    date.setMonth(date.getMonth() + 3);
+  }
+
+  // SIX MONTHLY
+  else if (frequencyDays === 180) {
+      date.setMonth(date.getMonth() + 6);
+  }
+
+  // YEARLY
+  else if (frequencyDays === 365) {
+    date.setFullYear(date.getFullYear() + 1);
+  }
+
+  // CUSTOM DAYS (fallback)
+  else {
+    date.setDate(date.getDate() + frequencyDays);
+  }
+
+  // ⭐ YOUR RULE: ALWAYS -1 DAY
+  date.setDate(date.getDate() - 1);
+
+  const yyyy = date.getFullYear();
+  const mm = String(date.getMonth() + 1).padStart(2, "0");
+  const dd = String(date.getDate()).padStart(2, "0");
+
+  return `${yyyy}-${mm}-${dd}`;
 }
 
 
@@ -941,7 +973,7 @@ if (subOption) {
 
   let nextDue = '';
   if (nextDueManual) nextDue = nextDueManual;
-  else if (lastDone) nextDue = addDaysTo(
+  else if (lastDone) nextDue = addCalendarCycle(
                                 lastDone,
                                 freqDays,
                                 exactDays
@@ -1281,7 +1313,7 @@ function doMarkDone(id){
   history.push({ name: t.name, date: doneDate, status: 'Done' });
   t.lastDone = doneDate;
   t.completedAt = Date.now();
-  t.nextDue = addDaysTo(
+  t.nextDue = addCalendarCycle(
     doneDate,
     t.frequencyDays,
     t.exactDays
@@ -1309,7 +1341,7 @@ document.getElementById('modalSave').addEventListener('click', ()=>{
   history.push({ name: t.name, date: dateChosen, status: 'Done Early' });
   t.lastDone = dateChosen;
   t.completedAt = Date.now();
-t.nextDue = addDaysTo(
+t.nextDue = addCalendarCycle(
 dateChosen,
 t.frequencyDays,
 t.exactDays
@@ -1328,7 +1360,7 @@ function editTest(id){
   // populate fields for quick edit
   document.getElementById('testName').value = t.name;
   document.getElementById('frequency').value = t.frequencyDays === 1 || t.frequencyDays === 7 || t.frequencyDays === 30 || t.frequencyDays === 90 || t.frequencyDays === 365 ? String(t.frequencyDays) : 'custom';
-  document.getElementById('customDays').value = (['1','7','30','90','365'].includes(String(t.frequencyDays))) ? '' : t.frequencyDays;
+  document.getElementById('customDays').value = (['1','7','30','90','180','365'].includes(String(t.frequencyDays))) ? '' : t.frequencyDays;
   document.getElementById('lastDone').value = t.lastDone || '';
   document.getElementById('nextDueManual').value = t.nextDue || '';
   document.getElementById('reminderDays').value = t.reminderDays || 0; // NEW: populate reminder
